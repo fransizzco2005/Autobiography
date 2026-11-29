@@ -54,8 +54,9 @@ h2::after{content:"";display:block;width:64px;height:3px;border-radius:3px;margi
 .card h3::before{content:"";display:block;width:30px;height:3px;border-radius:3px;margin-bottom:14px;background:linear-gradient(90deg,var(--ac),var(--ac2))}
 .card p{margin:0;color:var(--mut)}
 .card img{width:100%;height:auto;border-radius:12px;margin-top:14px;display:block}
-.achievement-tabs{display:flex;gap:6px;flex-wrap:wrap;width:max-content;max-width:100%;margin:-4px 0 22px;padding:5px;border:1px solid var(--bd);border-radius:999px;background:var(--card)}
-.achievement-tabs button{padding:9px 16px;border:0;border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-size:14px;cursor:pointer;transition:background .2s,color .2s}
+.achievement-tabs{display:flex;gap:6px;flex-wrap:nowrap;width:max-content;max-width:100%;overflow-x:auto;scrollbar-width:none;margin:-4px 0 22px;padding:5px;border:1px solid var(--bd);border-radius:999px;background:var(--card)}
+.achievement-tabs::-webkit-scrollbar,nav::-webkit-scrollbar{display:none}
+.achievement-tabs button{flex:0 0 auto;padding:9px 16px;border:0;border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-size:14px;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}
 .achievement-tabs button[aria-pressed=true]{background:linear-gradient(135deg,var(--ac),#1b3fa8);color:#fff;font-weight:600}
 .project-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;color:var(--act);font-weight:600;text-decoration:none}
 .project-link:hover{text-decoration:underline}
@@ -73,7 +74,7 @@ h2::after{content:"";display:block;width:64px;height:3px;border-radius:3px;margi
 .social-caption{margin:18px 0 10px;color:var(--mut);font-size:12px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase}
 .social-links{display:flex;flex-wrap:wrap;gap:12px}
 .social-link{position:relative;display:grid;place-items:center;width:52px;height:52px;border:1px solid var(--bd);border-radius:17px;background:linear-gradient(145deg,var(--card),rgba(255,255,255,.015));box-shadow:0 12px 28px -18px var(--ac);text-decoration:none;transform-style:preserve-3d;transition:transform .25s,border-color .25s,box-shadow .25s}
-.social-link:hover{transform:perspective(500px) translateY(-5px) rotateY(12deg) scale(1.06);border-color:var(--act);box-shadow:0 15px 32px -17px var(--ac)}
+.social-link:hover{transform:perspective(500px) translateY(-4px) rotateY(8deg) scale(1.04);border-color:var(--act);box-shadow:0 15px 32px -17px var(--ac)}
 .social-link:focus-visible{outline:2px solid var(--act);outline-offset:3px}
 .social-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;font:700 18px/1 Inter,system-ui,sans-serif;box-shadow:0 5px 12px rgba(0,0,0,.18)}
 .social-facebook{background:#1877f2;color:#fff;font-family:Arial,sans-serif;font-size:27px;align-items:end}
@@ -127,6 +128,15 @@ button.g{background:transparent;color:var(--fg);border:1px solid var(--bd);box-s
 footer{text-align:center;color:var(--mut);font-size:13px;padding-bottom:34px}
 .hero{justify-content:space-between}
 .hd{flex:1 1 320px}
+.hero-copy{position:relative;padding:clamp(22px,4vw,38px);border:1px solid var(--bd);border-radius:28px;background:linear-gradient(145deg,rgba(47,107,255,.12),var(--card) 58%,rgba(255,176,32,.035));box-shadow:0 28px 75px -48px var(--ac);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.welcome-kicker{display:flex;align-items:center;gap:9px;margin:0 0 16px;color:var(--ac2);font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.welcome-kicker::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ac2);box-shadow:0 0 16px var(--ac2);animation:welcomePulse 2.4s ease-in-out infinite}
+@keyframes welcomePulse{50%{opacity:.45;box-shadow:0 0 5px var(--ac2)}}
+.home-cta{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:11px 16px;border:1px solid rgba(141,178,255,.35);border-radius:999px;background:linear-gradient(135deg,rgba(47,107,255,.2),rgba(47,107,255,.06));color:var(--fg);font-size:13px;font-weight:600;text-decoration:none;transition:transform .2s,border-color .2s,background .2s}
+.home-cta:hover{transform:translateY(-3px);border-color:var(--act);background:rgba(47,107,255,.24)}
+.home-cta span{color:var(--act);transition:transform .2s}
+.home-cta:hover span{transform:translateX(4px)}
+.home-intro{max-width:82ch;padding:22px 24px;border:1px solid var(--bd);border-left:3px solid var(--ac);border-radius:6px 20px 20px 6px;background:linear-gradient(110deg,rgba(47,107,255,.09),var(--card) 65%);box-shadow:0 18px 45px -35px var(--ac)}
 .stage{position:relative;width:min(300px,78vw);height:380px;margin:0 auto 38px;perspective:900px;flex:0 0 auto}
 .rig{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .18s ease-out;animation:bob 5s ease-in-out infinite}
 @keyframes bob{50%{translate:0 -9px}}
@@ -162,8 +172,8 @@ main{max-width:1100px;padding:52px 22px 100px}
 .stat{border-radius:18px}
 .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px}
 nav a{white-space:nowrap}
-@media(max-width:700px){header{padding:16px 16px 0;justify-content:center}main{padding:34px 16px 72px}.hero{grid-template-columns:1fr;gap:28px}.hero h1{font-size:clamp(40px,11vw,62px)}.stage{width:min(340px,86vw);height:min(420px,110vw)}.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stat{padding:16px 8px}.stat b{font-size:clamp(28px,8vw,40px)}.stat span{font-size:11px}.social-editor{grid-template-columns:1fr}}
-@media(max-width:420px){nav{justify-content:center}nav a{padding:7px 10px;font-size:12px}.stats{grid-template-columns:1fr}.stat{display:flex;align-items:center;justify-content:center;gap:12px}.stat b{display:inline-block}}
+@media(max-width:700px){header{padding:16px 16px 0;justify-content:center}nav{width:100%;max-width:100%;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}nav a{flex:0 0 auto}main{padding:34px 16px 72px}.hero{grid-template-columns:1fr;gap:28px}.hero-copy{padding:22px;border-radius:22px}.hero h1{font-size:clamp(40px,11vw,62px)}.stage{width:min(340px,86vw);height:min(420px,110vw)}.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stat{padding:16px 8px}.stat b{font-size:clamp(28px,8vw,40px)}.stat span{font-size:11px}.social-editor{grid-template-columns:1fr}}
+@media(max-width:420px){nav{justify-content:flex-start}nav a{padding:7px 10px;font-size:12px}.stats{grid-template-columns:1fr}.stat{display:flex;align-items:center;justify-content:center;gap:12px}.stat b{display:inline-block}}
 </style>
 </head>
 <body>
@@ -219,9 +229,9 @@ function normalizeData(value){
 let S=normalizeData(DEFAULT_DATA);
 try{const saved=localStorage.getItem(STORE_KEY);if(saved)S=normalizeData(JSON.parse(saved))}
 catch(e){console.error('Could not load saved autobiography data:',e)}
-const TABS=[['home','Home'],['about','About Me'],['hobbies','My Hobbies'],['talents','My Talents'],['skills','My Skills'],['achievements','Achievements & Projects']];
+const TABS=[['home','Home'],['about','About Me'],['hobbies','My Hobbies'],['skills','My Skills'],['achievements','Achievements & Projects']];
 const SOCIALS=[['facebook','Facebook','f'],['instagram','Instagram','◎'],['youtube','YouTube','▶'],['linkedin','LinkedIn','in'],['tiktok','TikTok','♪'],['x','X','X'],['threads','Threads','@'],['discord','Discord','D'],['github','GitHub','GH'],['telegram','Telegram','➤'],['website','Website','↗'],['other','Other','↗']];
-let tab='home',achTab='academic',portfolioTab='achievements',edit=false,dirty=false,canEdit=false,authSession=null,authReady=false,cloudMessage='',uploadsPending=0,passwordSetupFlow=authFlow==='invite'||authFlow==='recovery';
+let tab='home',achTab='academic',edit=false,dirty=false,canEdit=false,authSession=null,authReady=false,cloudMessage='',uploadsPending=0,passwordSetupFlow=authFlow==='invite'||authFlow==='recovery';
 function route(){const h=location.hash.slice(1);tab=TABS.some(t=>t[0]===h)?h:'home';render()}
 addEventListener('hashchange',route);
 function showPasswordSetup(){
@@ -437,12 +447,12 @@ function vHome(m){
   const h=el('div','hero');
   if(edit&&0){}
   const sg0=stage();if(!sg0){if(S.photo){const i=el('img','av');i.src=S.photo;i.alt=S.name;h.append(i)}else h.append(el('div','av',(S.name||'?').trim().charAt(0).toUpperCase()))}
-  const d=el('div','hd');d.append(el('p','role',S.role),el('h1','',S.name),el('p','tag',S.tagline));const social=vSocials();if(social)d.append(social);h.append(d);if(sg0)h.append(sg0);m.append(h);
+  const d=el('div','hd hero-copy');d.append(el('p','welcome-kicker','Welcome to my story'),el('p','role',S.role),el('h1','',S.name),el('p','tag',S.tagline));const social=vSocials();if(social)d.append(social);const cta=el('a','home-cta','Explore my work');cta.href='#achievements';cta.append(el('span','','↗'));d.append(cta);h.append(d);if(sg0)h.append(sg0);m.append(h);
   if(edit){
     const f=el('div','card');f.style.marginTop='22px';
     f.append(fld('Name',S.name,v=>S.name=v),fld('Role / title',S.role,v=>S.role=v),fld('One-line tagline',S.tagline,v=>S.tagline=v),fld('About me (introduce yourself)',S.about,v=>S.about=v,9));
     f.append(picker('📷 Upload profile photo','image/*',false,r=>S.photo=r.url));f.append(el('p','st','Slideshow photos (best with a transparent background)'));const th=el('div','thumbs');S.gallery.forEach((u,i)=>th.append(fileEl({url:u,type:'image/webp',name:'Photo '+(i+1)},()=>S.gallery.splice(i,1))));f.append(th,picker('🖼 Add slideshow photos','image/*',true,r=>S.gallery.push(r.url)));m.append(f)
-  }else{m.append(el('div','about',S.about));const sg=el('div','stats');[['Hobbies',S.hobbies.length],['Skills',S.skills.length],['Projects',S.projects.length]].forEach(([l,n])=>{const t=el('div','card stat');const b=el('b','0');b.dataset.n=n;t.append(b,el('span','',l));sg.append(t)});m.append(sg)}}
+  }else{m.append(el('div','about home-intro',S.about));const sg=el('div','stats');[['Hobbies',S.hobbies.length],['Skills',S.skills.length],['Projects',S.projects.length]].forEach(([l,n])=>{const t=el('div','card stat');const b=el('b','0');b.dataset.n=n;t.append(b,el('span','',l));sg.append(t)});m.append(sg)}}
 function vAbout(m){
   m.append(el('h2','','About Me'));
   const p=S.profile,details=[['Current area',p.location],['School / college',p.school],['Program',p.program],['Graduation year',p.graduation]];
@@ -547,20 +557,14 @@ function vProjects(m){
 }
 function vAch(m){
   m.append(el('h2','','Achievements & Projects'));
-  const sections=el('div','achievement-tabs');
-  [['achievements','Achievements',S.achievements.length],['projects','Projects',S.projects.length]].forEach(([key,label,count])=>{
-    const b=el('button','',label+' ('+count+')');b.type='button';b.setAttribute('aria-pressed',String(portfolioTab===key));
-    b.onclick=()=>{portfolioTab=key;render()};sections.append(b)
-  });
-  m.append(sections);
-  if(portfolioTab==='projects'){vProjects(m);return}
   const tabs=el('div','achievement-tabs');
-  [['academic','Academic'],['extracurricular','Extracurricular']].forEach(([key,label])=>{
-    const b=el('button','',label+' ('+S.achievements.filter(a=>a.category===key).length+')');
+  [['academic','Academic',S.achievements.filter(a=>a.category==='academic').length],['extracurricular','Extracurricular',S.achievements.filter(a=>a.category==='extracurricular').length],['projects','Projects',S.projects.length]].forEach(([key,label,count])=>{
+    const b=el('button','',label+' ('+count+')');
     b.type='button';b.setAttribute('aria-pressed',String(achTab===key));
     b.onclick=()=>{achTab=key;render()};tabs.append(b)
   });
   m.append(tabs);
+  if(achTab==='projects'){vProjects(m);return}
   const g=el('div','grid');
   const shown=S.achievements.filter(a=>a.category===achTab);
   if(!shown.length)m.append(el('p','empty',edit?'No '+(achTab==='academic'?'academic':'extracurricular')+' entries yet. Add one below.':'No '+(achTab==='academic'?'academic':'extracurricular')+' achievements yet.'));
@@ -701,7 +705,7 @@ function fx(){
   document.querySelectorAll('main .card').forEach((c,i)=>{
     c.style.setProperty('--i',i);
     if(edit)return;
-    c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;c.style.setProperty('--mx',(px*100)+'%');c.style.setProperty('--my',(py*100)+'%');c.style.transform='perspective(800px) rotateX('+((.5-py)*8)+'deg) rotateY('+((px-.5)*10)+'deg)'});
+    c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;c.style.setProperty('--mx',(px*100)+'%');c.style.setProperty('--my',(py*100)+'%');c.style.transform='perspective(800px) rotateX('+((.5-py)*4)+'deg) rotateY('+((px-.5)*5)+'deg)'});
     c.addEventListener('pointerleave',()=>{c.style.transform=''});
   });
   document.querySelectorAll('.stat b').forEach(b=>{const n=+b.dataset.n;if(RM){b.textContent=n;return}let s=null;const st=t=>{s=s||t;const p=Math.min((t-s)/1100,1);b.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)});
