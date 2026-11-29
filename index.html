@@ -103,6 +103,15 @@ button.g{background:transparent;color:var(--fg);border:1px solid var(--bd);box-s
 .st{font-size:13px;color:var(--mut)}
 .lb{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(5,4,4,.92);cursor:zoom-out;backdrop-filter:blur(6px)}
 .lb img{max-width:94vw;max-height:92vh;border-radius:14px;box-shadow:0 30px 80px #000}
+.auth{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(5,4,4,.82);backdrop-filter:blur(10px)}
+.auth-card{width:min(420px,100%);padding:26px;border:1px solid var(--bd);border-radius:20px;background:var(--bg);box-shadow:var(--sh)}
+.auth-card h2{margin-bottom:10px}
+.auth-card>p{margin:0 0 16px;color:var(--mut)}
+.auth-card input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--ib);color:var(--fg);font:inherit}
+.auth-card input:focus{outline:2px solid var(--ac);outline-offset:1px}
+.auth-actions{display:flex;gap:10px;margin-top:16px}
+.auth-actions button{flex:1}
+.cloud-note{margin:0 0 16px}
 footer{text-align:center;color:var(--mut);font-size:13px;padding-bottom:34px}
 .hero{justify-content:space-between}
 .hd{flex:1 1 320px}
@@ -158,44 +167,81 @@ nav a{white-space:nowrap}
   "hobbies": ["Coding & web design — Building websites and interfaces for fun", "Gaming — Playing and creating things around games", "Learning new tech — Always trying new tools"],
   "talents": ["Teaching — Explaining things step by step", "Creative design — Putting together clean, good-looking layouts"],
   "skills": ["Web development — HTML, CSS and JavaScript", "Computer systems — Network cabling and setup"],
-  "achievements": [{"title": "REWORN THRIFT website", "desc": "An online thrift store with customer and admin pages.", "category": "extracurricular", "files": [{"url": "/_blob/c51da7f97893c9fa7219a3380a640814", "type": "image/jpeg", "name": "583276004_25282401764712632_4633962597026167794_n.jpg"}]}],
+  "achievements": [{"title": "REWORN THRIFT website", "desc": "An online thrift store with customer and admin pages.", "category": "extracurricular", "files": []}],
   "gallery": ["img/id-photo-cutout.webp", "img/autobiography-photo-2-cutout.webp", "img/autobiography-photo-3-cutout.webp"],
   "socials": [],
   "profile": {"location": "", "school": "", "program": "BTVTED Computer Programming", "graduation": "", "story": "", "files": [], "links": []}
 }</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
 <script id="app">
 const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const STORE_KEY='francis-about-me-v1:'+location.pathname;
-const assetUrl=u=>/^(\/_blob\/|https:\/\/|img\/|data:(image|application|text)\/)/.test(u||'');
-let S=JSON.parse($('data').textContent);
-try{const saved=localStorage.getItem(STORE_KEY);if(saved)S=JSON.parse(saved)}
+const SUPABASE_URL='https://ptzeqwbbmaqoljdojoft.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_jxhzutqY_D3yYqtxJf5hVA_inktgrRg';
+const supabaseClient=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY):null;
+const assetUrl=u=>/^(https:\/\/|img\/|data:(image|application|text)\/)/.test(u||'');
+const DEFAULT_DATA=JSON.parse($('data').textContent);
+function normalizeData(value){
+  const data={...DEFAULT_DATA,...(value&&typeof value==='object'?value:{})};
+  data.gallery=(Array.isArray(data.gallery)?data.gallery:[]).filter(assetUrl);
+  data.achievements=Array.isArray(data.achievements)?data.achievements:[];
+  if(/tesda/i.test(data.role||''))data.role='BTVTED Computer Programming';
+  data.skills=(Array.isArray(data.skills)?data.skills:[]).filter(s=>!/(tesda|competency assessment)/i.test(s));
+  data.achievements=data.achievements.filter(a=>a&&typeof a==='object'&&!/tesda/i.test((a.title||'')+' '+(a.desc||'')));
+  data.achievements.forEach(a=>{a.category=a.category==='academic'?'academic':'extracurricular';a.files=(Array.isArray(a.files)?a.files:[]).filter(f=>f&&typeof f==='object'&&assetUrl(f.url))});
+  data.socials=Array.isArray(data.socials)?data.socials:[];
+  data.profile=data.profile&&typeof data.profile==='object'?data.profile:{};
+  data.profile.location=data.profile.location||'';
+  data.profile.school=data.profile.school||'';
+  data.profile.program=data.profile.program||'BTVTED Computer Programming';
+  data.profile.graduation=data.profile.graduation||'';
+  data.profile.story=data.profile.story||'';
+  data.profile.files=(Array.isArray(data.profile.files)?data.profile.files:[]).filter(f=>f&&typeof f==='object'&&assetUrl(f.url));
+  data.profile.links=Array.isArray(data.profile.links)?data.profile.links:[];
+  return data
+}
+let S=normalizeData(DEFAULT_DATA);
+try{const saved=localStorage.getItem(STORE_KEY);if(saved)S=normalizeData(JSON.parse(saved))}
 catch(e){console.error('Could not load saved autobiography data:',e)}
-S.gallery=S.gallery||[];
-S.achievements=S.achievements||[];
-if(/tesda/i.test(S.role||''))S.role='BTVTED Computer Programming';
-S.skills=(S.skills||[]).filter(s=>!/(tesda|competency assessment)/i.test(s));
-S.achievements=S.achievements.filter(a=>!/tesda/i.test((a.title||'')+' '+(a.desc||'')));
-S.achievements.forEach(a=>{a.category=a.category==='academic'?'academic':'extracurricular';a.files=a.files||[]});
-S.socials=S.socials||[];
-S.profile=S.profile||{};
-S.profile.location=S.profile.location||'';
-S.profile.school=S.profile.school||'';
-S.profile.program=S.profile.program||'BTVTED Computer Programming';
-S.profile.graduation=S.profile.graduation||'';
-S.profile.story=S.profile.story||'';
-S.profile.files=S.profile.files||[];
-S.profile.links=S.profile.links||[];
 const TABS=[['home','Home'],['about','About Me'],['hobbies','My Hobbies'],['talents','My Talents'],['skills','My Skills'],['achievements','Achievements & Projects']];
 const SOCIALS=[['facebook','Facebook','f'],['instagram','Instagram','◎'],['youtube','YouTube','▶'],['linkedin','LinkedIn','in'],['tiktok','TikTok','♪'],['x','X','X'],['threads','Threads','@'],['discord','Discord','D'],['github','GitHub','GH'],['telegram','Telegram','➤'],['website','Website','↗'],['other','Other','↗']];
-let tab='home',achTab='academic',edit=false,A=null,dirty=false,canEdit=false;
+let tab='home',achTab='academic',edit=false,dirty=false,canEdit=false,authSession=null,authReady=false,cloudMessage='',uploadsPending=0;
 function route(){const h=location.hash.slice(1);tab=TABS.some(t=>t[0]===h)?h:'home';render()}
 addEventListener('hashchange',route);
+function showAuth(){
+  if(!supabaseClient){notify('The shared editor could not connect to Supabase. Reload the page and try again.');return}
+  if(document.querySelector('.auth'))return;
+  const overlay=el('div','auth'),form=el('form','auth-card');
+  overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+  form.append(el('h2','','Editor sign in'),el('p','','Sign in with the authorized Supabase account to publish changes for everyone.'));
+  const email=el('input');email.type='email';email.autocomplete='username';email.required=true;email.placeholder='Email';email.setAttribute('aria-label','Email');
+  const password=el('input');password.type='password';password.autocomplete='current-password';password.required=true;password.placeholder='Password';password.setAttribute('aria-label','Password');
+  const status=el('p','st');status.setAttribute('role','status');
+  const actions=el('div','auth-actions'),submit=el('button','b','Sign in'),cancel=el('button','b g','Cancel');
+  submit.type='submit';cancel.type='button';
+  actions.append(submit,cancel);form.append(email,password,status,actions);overlay.append(form);
+  form.onsubmit=async e=>{
+    e.preventDefault();submit.disabled=true;status.textContent='Signing in…';
+    try{
+      const {data,error}=await supabaseClient.auth.signInWithPassword({email:email.value.trim(),password:password.value});
+      if(error)throw error;
+      authSession=data.session;canEdit=true;edit=true;overlay.remove();render()
+    }catch(error){console.error('Supabase sign-in failed:',error);status.textContent='Sign in failed: '+(error.message||'check your account and try again')}
+    finally{submit.disabled=false}
+  };
+  cancel.onclick=()=>overlay.remove();
+  overlay.onclick=e=>{if(e.target===overlay)overlay.remove()};
+  overlay.onkeydown=e=>{if(e.key==='Escape')overlay.remove()};
+  document.body.append(overlay);email.focus()
+}
 function toggleEditor(){
   if(edit){
     if(dirty){const status=$('main').querySelector('.bar .st');if(status)status.textContent='Save changes before closing the editor.';return}
     edit=false;render();return
   }
+  if(!authReady){notify('Connecting to shared editing…');return}
+  if(!authSession){showAuth();return}
   canEdit=true;edit=true;render()
 }
 addEventListener('keydown',e=>{
@@ -256,16 +302,63 @@ function fileEl(f,onRm){
   else{n=el('a','file','📄 '+(f.name||'File'));n.href=f.url;n.target='_blank';n.rel='noopener'}
   if(!onRm)return n;
   const w=el('div','fw');w.append(n);const x=el('button','x','✕');x.title='Remove';x.onclick=()=>{onRm();dirty=true;render()};w.append(x);return w}
-async function up(files,cb,st){
-  for(const f of files){st.textContent='Uploading '+f.name+'…';
-    try{
-      let r;
-      if(A&&A.upload)r=await A.upload(f);
-      else r={url:await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>typeof reader.result==='string'?resolve(reader.result):reject(new Error('Could not read the selected file'));reader.onerror=()=>reject(reader.error||new Error('Could not read the selected file'));reader.readAsDataURL(f)}),contentType:f.type};
-      cb({url:r.url,type:r.contentType||f.type,name:f.name})
+async function storeFile(file){
+  if(!supabaseClient||!authSession)throw new Error('Sign in before uploading files.');
+  const safeName=String(file.name||'upload').normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'-').replace(/^-+|-+$/g,'')||'upload';
+  const unique=window.crypto&&crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2);
+  const path=Date.now()+'-'+unique+'-'+safeName;
+  const {data,error}=await supabaseClient.storage.from('site-uploads').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type||'application/octet-stream'});
+  if(error)throw error;
+  const {data:{publicUrl}}=supabaseClient.storage.from('site-uploads').getPublicUrl(data.path);
+  return {url:publicUrl,contentType:file.type||'application/octet-stream'}
+}
+async function publishEmbeddedFiles(value,st){
+  if(typeof value==='string'&&value.startsWith('data:')){
+    const blob=await (await fetch(value)).blob();
+    const ext=(blob.type.split('/')[1]||'bin').replace(/[^a-zA-Z0-9]/g,'');
+    st.textContent='Moving an existing browser-only upload to shared storage…';
+    const result=await storeFile(new File([blob],'upload-'+Date.now()+'.'+ext,{type:blob.type||'application/octet-stream'}));
+    return result.url
+  }
+  if(Array.isArray(value)){
+    const result=[];
+    for(const item of value)result.push(await publishEmbeddedFiles(item,st));
+    return result
+  }
+  if(value&&typeof value==='object'){
+    const result={};
+    for(const [key,item] of Object.entries(value)){
+      if(key==='url'&&typeof item==='string'&&item.startsWith('data:')){
+        const blob=await (await fetch(item)).blob();
+        const name=typeof value.name==='string'&&value.name?value.name:'upload-'+Date.now();
+        st.textContent='Moving '+name+' to shared storage…';
+        const file=new File([blob],name,{type:value.type||blob.type||'application/octet-stream'});
+        const uploaded=await storeFile(file);
+        result.url=uploaded.url;
+        if(!value.type)result.type=uploaded.contentType
+      }else result[key]=await publishEmbeddedFiles(item,st)
     }
-    catch(e){st.textContent='Upload failed: '+(e.message||e.code||'error');return}}
-  dirty=true;render()}
+    return result
+  }
+  return value
+}
+async function up(files,cb,st){
+  if(!files.length)return;
+  uploadsPending++;
+  const save=$('main').querySelector('.bar button');if(save)save.disabled=true;
+  let uploaded=false;
+  try{
+    for(const file of files){
+      st.textContent='Uploading '+file.name+' to shared storage…';
+      const result=await storeFile(file);
+      cb({url:result.url,type:result.contentType,name:file.name});uploaded=true
+    }
+  }catch(error){st.textContent='Upload failed: '+(error.message||error.code||'unknown error');console.error('Supabase file upload failed:',error)}
+  finally{
+    uploadsPending--;if(uploaded)dirty=true;
+    if(!uploadsPending)render()
+  }
+}
 function picker(label,accept,multi,cb){
   const w=el('div');const l=el('label','up',label);const i=el('input');i.type='file';i.accept=accept;i.multiple=multi;i.hidden=true;
   const st=el('div','st');i.onchange=()=>up([...i.files],cb,st);l.append(i);w.append(l,st);return w}
@@ -381,27 +474,70 @@ function render(){
   TABS.forEach(([k,l])=>{const a=el('a',k===tab?'on':'',l);a.href='#'+k;nav.append(a)});
   if(canEdit){const b=el('a','',edit?'Close editor':'✏️ Edit');b.href='#'+tab;b.onclick=e=>{e.preventDefault();if(edit&&dirty){const status=$('main').querySelector('.bar .st');if(status)status.textContent='Save changes before closing the editor.';return}edit=!edit;render()};nav.append(b)}
   const m=$('main');m.replaceChildren();
+  if(cloudMessage)m.append(el('p','st cloud-note',cloudMessage));
   if(edit){
-    const bar=el('div','bar');bar.append(el('span','','Changes are saved in this browser. Save to preview the public page.'));
-    const sv=el('button','b','Save & view page');const st=el('span','st');
-    sv.onclick=()=>{
-      st.textContent='Saving…';
-      try{
-        localStorage.setItem(STORE_KEY,JSON.stringify(S));
-        dirty=false;
-        edit=false;
-        render();
-        notify('Changes saved in this browser. You are viewing the updated page.');
-      }catch(e){
-        console.error('Could not save autobiography data in this browser:',e);
-        st.textContent=e&&e.name==='QuotaExceededError'?'Browser storage is full. Remove large uploads and try again.':'Could not save: '+((e&&(e.message||e.code))||'browser storage is unavailable');
-      }
+    const bar=el('div','bar');bar.append(el('span','','Save to publish text and uploads for every visitor.'));
+    const sv=el('button','b','Publish changes');sv.disabled=uploadsPending>0;
+    const signOut=el('button','b g','Sign out');signOut.type='button';
+    const st=el('span','st');
+    sv.onclick=()=>saveSharedData(st,sv);
+    signOut.onclick=async()=>{
+      if(dirty&&!confirm('Discard unsaved editor changes and sign out?'))return;
+      signOut.disabled=true;
+      try{const {error}=await supabaseClient.auth.signOut();if(error)throw error}
+      catch(error){console.error('Supabase sign-out failed:',error);st.textContent='Sign out failed: '+(error.message||'try again');signOut.disabled=false}
     };
-    bar.append(sv,st);m.append(bar)}
+    bar.append(sv,signOut,st);m.append(bar)}
   if(tab==='home')vHome(m);else if(tab==='about')vAbout(m);else if(tab==='achievements')vAch(m);else vList(m,tab);
   $('foot').textContent='© '+new Date().getFullYear()+' '+S.name;fx()}
 function notify(message){
   const n=el('div','toast',message);n.setAttribute('role','status');document.body.append(n);setTimeout(()=>n.remove(),4000)
+}
+async function saveSharedData(status,button){
+  if(uploadsPending){status.textContent='Wait for file uploads to finish before publishing.';return}
+  if(!supabaseClient){status.textContent='Supabase is unavailable. Reload the page and try again.';return}
+  if(!authSession){showAuth();return}
+  button.disabled=true;status.textContent='Checking editor access…';
+  try{
+    const {data:userData,error:userError}=await supabaseClient.auth.getUser();
+    if(userError)throw userError;
+    if(!userData.user){authSession=null;canEdit=false;showAuth();status.textContent='Please sign in again to publish.';return}
+    const content=await publishEmbeddedFiles(JSON.parse(JSON.stringify(S)),status);
+    status.textContent='Publishing updates for all visitors…';
+    const {error}=await supabaseClient.from('site_content').upsert({id:'autobiography',content,updated_at:new Date().toISOString()},{onConflict:'id'});
+    if(error)throw error;
+    S=normalizeData(content);
+    try{localStorage.setItem(STORE_KEY,JSON.stringify(S))}
+    catch(error){console.warn('Could not cache the published data in this browser:',error)}
+    dirty=false;edit=false;cloudMessage='';render();notify('Published successfully. Visitors will see these changes when they open or refresh the site.')
+  }catch(error){
+    console.error('Could not publish shared autobiography data:',error);
+    status.textContent='Could not publish: '+(error.message||error.code||'unknown error')
+  }finally{if(button.isConnected)button.disabled=uploadsPending>0}
+}
+async function initShared(){
+  if(!supabaseClient){
+    authReady=true;cloudMessage='Shared editing could not connect. Check your connection and reload the page.';render();return
+  }
+  try{
+    const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+    if(sessionError)throw sessionError;
+    authSession=sessionData.session;
+    supabaseClient.auth.onAuthStateChange((_event,nextSession)=>{
+      authSession=nextSession;
+      if(!nextSession){if(edit&&dirty)notify('Your sign-in ended. Unsaved changes remain in the editor; sign in again before publishing.');canEdit=false;edit=false}
+      render()
+    });
+    const {data,error}=await supabaseClient.from('site_content').select('content').eq('id','autobiography').maybeSingle();
+    if(error)throw error;
+    if(data)S=normalizeData(data.content);
+    else cloudMessage='Shared content is not initialized yet. Sign in, then publish once to make the current page available to everyone.';
+    authReady=true;
+    render()
+  }catch(error){
+    console.error('Could not load shared autobiography data:',error);
+    authReady=true;cloudMessage='Shared updates could not load. Check the Supabase setup, then reload.';render()
+  }
 }
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let mx=-999,my=-999;
@@ -448,11 +584,7 @@ function fx(){
   document.querySelectorAll('.stat b').forEach(b=>{const n=+b.dataset.n;if(RM){b.textContent=n;return}let s=null;const st=t=>{s=s||t;const p=Math.min((t-s)/1100,1);b.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)});
 }
 route();
-(async()=>{
-  if(!window.claude||!claude.use)return;
-  try{A=await claude.use('assets');if(A){canEdit=true;render()}}
-  catch(e){console.error('Could not initialize asset upload tools:',e)}
-})();
+initShared();
 </script>
 </body>
 </html>
