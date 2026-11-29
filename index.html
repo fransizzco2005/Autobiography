@@ -111,6 +111,7 @@ button.g{background:transparent;color:var(--fg);border:1px solid var(--bd);box-s
 .auth-card input:focus{outline:2px solid var(--ac);outline-offset:1px}
 .auth-actions{display:flex;gap:10px;margin-top:16px}
 .auth-actions button{flex:1}
+.auth-reset{width:100%;margin-top:10px}
 .cloud-note{margin:0 0 16px}
 footer{text-align:center;color:var(--mut);font-size:13px;padding-bottom:34px}
 .hero{justify-content:space-between}
@@ -180,6 +181,7 @@ const STORE_KEY='francis-about-me-v1:'+location.pathname;
 const SUPABASE_URL='https://ptzeqwbbmaqoljdojoft.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_jxhzutqY_D3yYqtxJf5hVA_inktgrRg';
 const supabaseClient=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY):null;
+const authFlow=new URLSearchParams(location.search).get('type')||new URLSearchParams(location.hash.slice(1)).get('type')||'';
 const assetUrl=u=>/^(https:\/\/|img\/|data:(image|application|text)\/)/.test(u||'');
 const DEFAULT_DATA=JSON.parse($('data').textContent);
 function normalizeData(value){
@@ -206,9 +208,36 @@ try{const saved=localStorage.getItem(STORE_KEY);if(saved)S=normalizeData(JSON.pa
 catch(e){console.error('Could not load saved autobiography data:',e)}
 const TABS=[['home','Home'],['about','About Me'],['hobbies','My Hobbies'],['talents','My Talents'],['skills','My Skills'],['achievements','Achievements & Projects']];
 const SOCIALS=[['facebook','Facebook','f'],['instagram','Instagram','◎'],['youtube','YouTube','▶'],['linkedin','LinkedIn','in'],['tiktok','TikTok','♪'],['x','X','X'],['threads','Threads','@'],['discord','Discord','D'],['github','GitHub','GH'],['telegram','Telegram','➤'],['website','Website','↗'],['other','Other','↗']];
-let tab='home',achTab='academic',edit=false,dirty=false,canEdit=false,authSession=null,authReady=false,cloudMessage='',uploadsPending=0;
+let tab='home',achTab='academic',edit=false,dirty=false,canEdit=false,authSession=null,authReady=false,cloudMessage='',uploadsPending=0,passwordSetupFlow=authFlow==='invite'||authFlow==='recovery';
 function route(){const h=location.hash.slice(1);tab=TABS.some(t=>t[0]===h)?h:'home';render()}
 addEventListener('hashchange',route);
+function showPasswordSetup(){
+  if(!supabaseClient||!authSession){notify('The invitation session has expired. Use the sign-in link in your email again.');return}
+  if(document.querySelector('.auth'))return;
+  const overlay=el('div','auth'),form=el('form','auth-card');
+  overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+  form.append(el('h2','','Set your editor password'),el('p','','Choose a password for future sign-ins.'));
+  const password=el('input');password.type='password';password.autocomplete='new-password';password.required=true;password.minLength=8;password.placeholder='New password (at least 8 characters)';password.setAttribute('aria-label','New password');
+  const confirm=el('input');confirm.type='password';confirm.autocomplete='new-password';confirm.required=true;confirm.minLength=8;confirm.placeholder='Confirm new password';confirm.setAttribute('aria-label','Confirm new password');
+  const status=el('p','st');status.setAttribute('role','status');
+  const actions=el('div','auth-actions'),submit=el('button','b','Set password');
+  submit.type='submit';actions.append(submit);form.append(password,confirm,status,actions);overlay.append(form);
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(password.value!==confirm.value){status.textContent='The passwords do not match.';confirm.focus();return}
+    submit.disabled=true;status.textContent='Updating your password…';
+    try{
+      const {error}=await supabaseClient.auth.updateUser({password:password.value});
+      if(error)throw error;
+      passwordSetupFlow=false;canEdit=true;edit=true;
+      history.replaceState(null,'',location.pathname+'#'+tab);
+      overlay.remove();render();notify('Password set. You can now publish changes.')
+    }catch(error){console.error('Could not set the editor password:',error);status.textContent='Could not set password: '+(error.message||'try again')}
+    finally{submit.disabled=false}
+  };
+  overlay.onkeydown=e=>{if(e.key==='Escape')overlay.remove()};
+  document.body.append(overlay);password.focus()
+}
 function showAuth(){
   if(!supabaseClient){notify('The shared editor could not connect to Supabase. Reload the page and try again.');return}
   if(document.querySelector('.auth'))return;
@@ -218,9 +247,9 @@ function showAuth(){
   const email=el('input');email.type='email';email.autocomplete='username';email.required=true;email.placeholder='Email';email.setAttribute('aria-label','Email');
   const password=el('input');password.type='password';password.autocomplete='current-password';password.required=true;password.placeholder='Password';password.setAttribute('aria-label','Password');
   const status=el('p','st');status.setAttribute('role','status');
-  const actions=el('div','auth-actions'),submit=el('button','b','Sign in'),cancel=el('button','b g','Cancel');
-  submit.type='submit';cancel.type='button';
-  actions.append(submit,cancel);form.append(email,password,status,actions);overlay.append(form);
+  const actions=el('div','auth-actions'),submit=el('button','b','Sign in'),cancel=el('button','b g','Cancel'),reset=el('button','b g auth-reset','Forgot password?');
+  submit.type='submit';cancel.type='button';reset.type='button';
+  actions.append(submit,cancel);form.append(email,password,status,actions,reset);overlay.append(form);
   form.onsubmit=async e=>{
     e.preventDefault();submit.disabled=true;status.textContent='Signing in…';
     try{
@@ -229,6 +258,16 @@ function showAuth(){
       authSession=data.session;canEdit=true;edit=true;overlay.remove();render()
     }catch(error){console.error('Supabase sign-in failed:',error);status.textContent='Sign in failed: '+(error.message||'check your account and try again')}
     finally{submit.disabled=false}
+  };
+  reset.onclick=async()=>{
+    if(!email.value.trim()){status.textContent='Enter your email first.';email.focus();return}
+    reset.disabled=true;status.textContent='Sending a password reset link…';
+    try{
+      const {error}=await supabaseClient.auth.resetPasswordForEmail(email.value.trim(),{redirectTo:location.origin+location.pathname});
+      if(error)throw error;
+      status.textContent='If this is an authorized editor account, a password reset link will arrive by email.'
+    }catch(error){console.error('Could not send a password reset email:',error);status.textContent='Could not send the reset link: '+(error.message||'try again')}
+    finally{reset.disabled=false}
   };
   cancel.onclick=()=>overlay.remove();
   overlay.onclick=e=>{if(e.target===overlay)overlay.remove()};
@@ -240,6 +279,7 @@ function toggleEditor(){
     if(dirty){const status=$('main').querySelector('.bar .st');if(status)status.textContent='Save changes before closing the editor.';return}
     edit=false;render();return
   }
+  if(passwordSetupFlow){showPasswordSetup();return}
   if(!authReady){notify('Connecting to shared editing…');return}
   if(!authSession){showAuth();return}
   canEdit=true;edit=true;render()
@@ -533,7 +573,8 @@ async function initShared(){
     if(data)S=normalizeData(data.content);
     else cloudMessage='Shared content is not initialized yet. Sign in, then publish once to make the current page available to everyone.';
     authReady=true;
-    render()
+    render();
+    if(passwordSetupFlow&&authSession)showPasswordSetup()
   }catch(error){
     console.error('Could not load shared autobiography data:',error);
     authReady=true;cloudMessage='Shared updates could not load. Check the Supabase setup, then reload.';render()

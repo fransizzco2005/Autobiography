@@ -1,15 +1,17 @@
 # Shared autobiography editing
 
-The GitHub Pages site reads shared content from Supabase. Only the authorized Supabase account can publish changes or upload files; visitors can read the published content and images.
+The live GitHub Pages site reads shared content from Supabase. Visitors can read the published content and files; only the invited editor account can publish changes or upload files.
 
-## One-time setup
+## Finish editor access
 
-1. In the Supabase dashboard for this project, open **SQL Editor**.
-2. Open `supabase/setup.sql`, replace `REPLACE_WITH_YOUR_ADMIN_EMAIL` with the email address you will use to sign in, then run the SQL.
-3. In **Authentication → Users**, create that user and confirm its email. Disable public sign-ups so nobody else can create an account.
-4. In **Authentication → URL Configuration**, add `https://fransizzco2005.github.io/Autobiography/` to the allowed redirect URLs.
-5. Open the live site and press **Ctrl+Shift+E** (or **F5**) to edit. Sign in with the authorized email and password. Use **Publish changes** after editing; uploaded files are stored in the `site-uploads` bucket and shared with site visitors.
+The database table, row-level security policies, upload bucket, site URL, and redirect URL are configured. Public sign-ups are disabled. An invitation was sent to the Supabase account email.
 
-The page contains the Supabase publishable key, which is intended for browser use. The SQL policies are essential: they allow public reads but limit writes to the admin email. Never put a Supabase `service_role` or secret key in the page.
+1. Open the live site in the same browser where you made any earlier local edits: https://fransizzco2005.github.io/Autobiography/
+2. Accept the Supabase invitation from your email. It should redirect to the live site, where you can set your editor password. If you already accepted it, press **Ctrl+Shift+E** (or **F5**) and sign in.
+3. Edit achievements and upload files, then select **Publish changes**. The first publish copies any browser-only data-URL uploads into shared storage. After that, visitors see the shared version when they open or refresh the site.
 
-The SQL limits uploads to 20 MiB per file. Existing uploads saved only in this browser are copied to Supabase Storage the next time you publish.
+Uploads are public because they appear on the public autobiography page. The bucket limits files to 20 MiB each.
+
+## Recreating the backend
+
+For a new Supabase project, run `supabase/setup.sql` after replacing `REPLACE_WITH_YOUR_ADMIN_EMAIL` with the invited editor's email. Configure that project’s Site URL and allowed redirect URL to the live site, then create and invite the editor account. Do not put a Supabase `service_role` or secret key in the page; the page uses only its publishable key and relies on the SQL policies to restrict writes.
